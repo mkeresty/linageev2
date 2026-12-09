@@ -7,7 +7,7 @@ Use the Linagee JavaScript SDK to read public Ethereum data or submit transactio
 
 Both releases specify `ethers@^5.7.2` and `@adraffy/ens-normalize@^1.9.0` as peers. Keep the ethers version on v5 for these examples. The React adapter is published under the `@linagee` scope. Older examples sometimes import the original [`@chriton/lnr-ethers-react`](https://github.com/Chriton/lnr-ethers-react) package.
 
-The examples use the npm package's named `LNR` and `Constants` exports. The historical browser bundle exposed a global `LNR`, and the v2 site retains its own bundled copy for contract calls. Use the tables below when integrating the published npm versions and the [contract reference](/docs/contracts) when calling Ethereum directly.
+The examples use the npm package's named `LNR` and `Constants` exports. The historical browser bundle exposed a global `LNR`, and the Linagee web app retains its own bundled copy for contract calls. Use the tables below when integrating the published npm versions and the [contract reference](/docs/contracts) when calling Ethereum directly.
 
 ## Read without a wallet
 
@@ -112,19 +112,19 @@ main().catch(error => {
 | Transfer an unwrapped name | `transfer(toAddress, name)` |
 | Create the claim before transferring into wrapper custody | `createWrapper(name)` |
 | Mint the NFT after moving the label to the wrapper | `wrap(name)` exists, but it runs an unwrapped-owner precheck before minting. Use `wrapperContract.wrap(bytes)` for this stage as shown below. |
-| Transfer a wrapped NFT as its current owner | `safeTransferFrom(fromAddress, toAddress, name)` is the SDK helper. The tested v2 wallet-to-wallet path uses `wrapperContract.transferFrom(fromAddress, toAddress, tokenId)`. |
+| Transfer a wrapped NFT as its current owner | `safeTransferFrom(fromAddress, toAddress, name)` is the SDK helper. The web app’s wallet-to-wallet transfer uses `wrapperContract.transferFrom(fromAddress, toAddress, tokenId)`. |
 | Unwrap as the token owner | `unwrap(name)` |
 | Set or clear the signer's primary name | `setPrimary(name)`, `unsetPrimary()` |
 | Assign or remove a resolver controller as the unwrapped owner | `setController(name, address)`, `unsetController(name)` |
 | Edit resolver text as an authorized signer | `setTextRecord(label, key, value)`, `unsetTextRecord(label, key)` |
 
-For a multi-transaction wrap, use the underlying contract methods as v2 does. In order, mine `wrapperContract.createWrapper(bytes)`, check that `wrapperContract.waitForWrap(bytes)` returns your signer, mine `linageeContract.transfer(bytes, LNR.WRAPPER_ADDRESS)`, then mine `wrapperContract.wrap(bytes)`. Verify `wrapperContract.nameToId(bytes)` and `wrapperContract.ownerOf(tokenId)` afterward. For unwrapping at the contract level, call `wrapperContract.unwrap(tokenId)` from the token owner. The SDK's `transfer` takes the recipient **first**, while the registrar contract's `transfer` takes the label bytes first. [Contract and permissions reference](/docs/contracts)
+For a multi-transaction wrap, use the same contract methods as the web app. In order, mine `wrapperContract.createWrapper(bytes)`, check that `wrapperContract.waitForWrap(bytes)` returns your signer, mine `linageeContract.transfer(bytes, LNR.WRAPPER_ADDRESS)`, then mine `wrapperContract.wrap(bytes)`. Verify `wrapperContract.nameToId(bytes)` and `wrapperContract.ownerOf(tokenId)` afterward. For unwrapping at the contract level, call `wrapperContract.unwrap(tokenId)` from the token owner. The SDK's `transfer` takes the recipient **first**, while the registrar contract's `transfer` takes the label bytes first. [Contract and permissions reference](/docs/contracts)
 
 Gas estimation for the SDK's `safeTransferFrom` helper reverted in a wallet-to-wallet test on an Anvil mainnet fork. The `transferFrom` route passed for the same setup. For transfers to contracts, check that the recipient can receive and manage the NFT, and test the ERC-721 receiver behavior separately.
 
 The write helpers in `1.3.0` return a transaction response. Wait for a successful receipt and re-read the resulting state. A method's client-side ownership check is a convenience. The deployed contracts enforce who can make the change.
 
-The v2 repository includes `npm run test:chain` and `npm run test:wallet` for Anvil-based verification. These use test accounts on a loopback mainnet fork and exercise both wrapped and unwrapped transfers. [App and test setup](/docs/app-and-data)
+The web app repository includes `npm run test:chain` and `npm run test:wallet` for Anvil-based verification. These use test accounts on a loopback mainnet fork and exercise both wrapped and unwrapped transfers. [App and test setup](/docs/app-and-data)
 
 ## Read from React
 

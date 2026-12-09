@@ -1,4 +1,4 @@
-Linagee v2 is a Next.js application for the contracts on Ethereum Mainnet. It combines live contract reads, indexed search, and wallet transactions. Each source answers a different question.
+The Linagee web app runs on Next.js and connects to the Linagee contracts on Ethereum Mainnet. It combines live contract reads, indexed search, and wallet transactions. Each source answers a different question.
 
 ## Data sources
 

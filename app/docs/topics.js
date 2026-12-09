@@ -63,7 +63,7 @@ export const sections = [
       {
         slug: 'app-and-data',
         title: 'App, APIs, and data sources',
-        description: 'Run v2 locally and understand the Ethereum, subgraph, and NFT indexing paths.',
+        description: 'Run the web app locally and understand its Ethereum, subgraph, and NFT data sources.',
         content: appAndData,
       },
       {

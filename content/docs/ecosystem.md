@@ -1,6 +1,6 @@
 ## Start with the registrar
 
-The [current registrar app](/) lets visitors search, register, and manage names. The [v2 source](https://github.com/mkeresty/linageev2) and [original site source](https://github.com/mkeresty/linagee_registrar) are hosted under Mason Keresty’s GitHub account. The repositories below live in the separate [Linagee Name Registrar organization](https://github.com/Linagee-Name-Registrar).
+The [current registrar app](/) lets visitors search, register, and manage names. The [web app source](https://github.com/mkeresty/linageev2) and [original site source](https://github.com/mkeresty/linagee_registrar) are hosted under Mason Keresty’s GitHub account. The repositories below live in the separate [Linagee Name Registrar organization](https://github.com/Linagee-Name-Registrar).
 
 This inventory covers its 22 public repositories as of December 9, 2026. A repository describes available source code. Hosted services and experiments need their own availability checks. [GitHub repository inventory](https://github.com/orgs/Linagee-Name-Registrar/repositories)
 
@@ -37,7 +37,7 @@ Use the [JavaScript guide](/docs/javascript) for installation and imports verifi
 | [w3og](https://github.com/Linagee-Name-Registrar/w3og) | Experimental `.og` portal for ERC-4804-style web3 URLs. |
 | [ERC](https://github.com/Linagee-Name-Registrar/ERC) | Linagee’s draft proposal and broader notes on on-chain naming and content delivery. |
 | [ERCs](https://github.com/Linagee-Name-Registrar/ERCs) | Organization fork of Ethereum’s standards repository. See the upstream [Ethereum standards index](https://eips.ethereum.org/erc) for publication status. |
-| [profile](https://github.com/Linagee-Name-Registrar/profile) | Standalone Next.js profile experiment, separate from the v2 registrar’s profile screens. |
+| [profile](https://github.com/Linagee-Name-Registrar/profile) | Standalone Next.js experiment for Linagee profiles. |
 
 The [EtherWeb guide](/docs/etherweb) explains the difference between the Linagee prototype, ERC-4804, and conventional web hosting.
 
