@@ -2,6 +2,17 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .nav-icon {
+    @apply inline-grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 motion-safe:transition-colors dark:hover:bg-gray-700;
+  }
+}
+
+.search-shell:has(.search-suggestions) .search-field {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
@@ -23,8 +34,11 @@ input[type="search"]::-webkit-search-cancel-button {
 }
 
 .flip-card-inner {
-  transition: transform 0.6s;
   transform-style: preserve-3d;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flip-card-inner { transition: transform 0.6s; }
 }
 
 .flip-card-front,
@@ -36,15 +50,6 @@ input[type="search"]::-webkit-search-cancel-button {
 
 .flip-card-back {
   transform: rotateY(180deg);
-}
-
-@keyframes rotateGradient {
-  0% {
-    background-position: 0% 0%;
-  }
-  100% {
-    background-position: 100% 100%;
-  }
 }
 
 .card-container {

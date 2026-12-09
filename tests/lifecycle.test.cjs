@@ -32,7 +32,7 @@ function mount(Component, props = {}, options) {
 }
 
 function button(view, label) {
-  return view.root.find(node => node.type === 'button' && node.props.children === label);
+  return view.root.find(node => node.type === 'button' && (node.props['aria-label'] ?? node.props.children) === label);
 }
 
 function hookView(hook, input) {
@@ -136,6 +136,33 @@ test('profile and name hooks discard completed requests after navigation while r
   name.unmount();
 });
 
+test('name detail begins ownership and resolver reads together and preserves ownership errors', async () => {
+  const ownership = deferred();
+  const resolution = deferred();
+  const controller = deferred();
+  const reads = [];
+  const { useLnrName } = createLoader({
+    '@/context/ethersProvider': { useWeb3: () => ({ provider }) },
+    '@/utils/nameUtils': {
+      getOwner: () => { reads.push('owner'); return ownership.promise; },
+      callLnrClass: () => { reads.push('resolution'); return resolution.promise; },
+      getController: () => { reads.push('controller'); return controller.promise; },
+      hydrateNames: () => [{ valid: true, domainUtf8: 'linagee' }],
+    },
+  })('utils/hooks/useLnr.js');
+  const provider = {};
+  const name = hookView(useLnrName, bytes('linagee'));
+  assert.deepEqual(reads, ['owner', 'resolution', 'controller']);
+  const failure = new Error('resolver unavailable');
+  await act(async () => {
+    ownership.resolve({ owner });
+    resolution.reject(failure);
+    controller.resolve(undefined);
+  });
+  assert.equal(name.value.error, failure);
+  name.unmount();
+});
+
 test('names page does not replace results when canceled searches finish', async () => {
   let query = 'search=first';
   const requests = new Map();
@@ -209,7 +236,7 @@ test('profile ignores late pages and abort errors when switching tabs, and guard
     await act(async () => requests.at(-1).resolve({ results: { nfts: ['one'], nextPage: 'more' } }));
     await act(async () => { void button(view, 'Load more NFTs').props.onClick(); });
     const stale = requests.at(-1);
-    await act(async () => button(view, 'Loading…').props.onClick());
+    await act(async () => button(view, 'Load more NFTs').props.onClick());
     assert.equal(requests.at(-1), stale);
 
     query = 'mode=names';
@@ -425,9 +452,8 @@ test('sparse name information has a stable heading and handles an error without 
   let response = { error: 'unlabeled provider failure' };
   const Name = createLoader({
     '@/utils/hooks/useLnr': { useLnrName: () => response },
-    ...inertWidgets(['LnrSvg', 'CopyClipboard', 'Modals/StandardModal']),
+    ...inertWidgets(['BreadCrumbComponent', 'LnrSvg', 'CopyClipboard', 'Modals/StandardModal']),
     '@/context/ethersProvider': {},
-    'react-loader-spinner': { InfinitySpin: hidden },
   })('app/name/[id]/page.js').default;
   const view = mount(Name, { params: { id: bytes('legacy') } });
   assert.equal(view.root.findByProps({ role: 'alert' }).props.children, 'Could not load this name.');

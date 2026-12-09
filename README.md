@@ -50,6 +50,10 @@ The coverage command runs the unit, browser and contract suites and writes an HT
 
 The app reads name search and owned-name lists from the server-only `SUBGRAPH_URL`. NFT profiles use OpenSea when its optional server URL and API key are configured, and can start a new collection lookup via Blockscout if OpenSea is unavailable. WalletConnect uses the public `NEXT_PUBLIC_WALLETCONNECT_ID`.
 
+## Documentation
+
+Open `/docs` for the Linagee user and developer guides. The Markdown articles live in [`content/docs`](content/docs) and the navigation is defined in [`app/docs/topics.js`](app/docs/topics.js). The app bundles the articles with the build. To add a guide, add its Markdown file, list it in the navigation, create its route under `app/docs`, and update the article list in `tests/docs.spec.cjs`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

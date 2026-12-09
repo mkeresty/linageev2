@@ -47,15 +47,20 @@ export function useLnrName(bytes) {
       setState(previous => ({ ...previous, loading: true, error: null }));
       try {
         if (!ethers.utils.isHexString(bytes, 32)) throw new Error('Invalid name identifier.');
-        const ownership = await getOwner(provider, bytes);
-        if (!ownership) throw new Error('This name is available to register.');
         const [nameData] = hydrateNames([{ domainBytecode: bytes }]);
         const name = nameData.valid ? nameData.domainUtf8 + '.og' : undefined;
-        const [primary, controller] = await Promise.all([
-          name ? callLnrClass(provider, 'resolveName', name) : null,
-          getController(provider, bytes),
+        const [ownership, records] = await Promise.allSettled([
+          getOwner(provider, bytes),
+          Promise.all([
+            name ? callLnrClass(provider, 'resolveName', name) : null,
+            getController(provider, bytes),
+          ]),
         ]);
-        if (active) setState({ ...nameData, ...ownership, name, primary, controller });
+        if (ownership.status === 'rejected') throw ownership.reason;
+        if (!ownership.value) throw new Error('This name is available to register.');
+        if (records.status === 'rejected') throw records.reason;
+        const [primary, controller] = records.value;
+        if (active) setState({ ...nameData, ...ownership.value, name, primary, controller });
       } catch (error) {
         if (active) setState({ error });
       }

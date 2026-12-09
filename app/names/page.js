@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import BreadCrumbComponent from '@/components/BreadCrumbComponent';
+import Skeleton from '@/components/Skeleton';
 import Grid from '@/components/Grid';
 import PaginationComponent from '@/components/PaginationComponent';
 import SearchV2 from '@/components/forms/SearchV2';
@@ -38,8 +39,8 @@ export default function Names() {
         <div className="w-full max-w-sm"><SearchV2 initialValue={search} key={search || ''} /></div>
         {search && <PaginationComponent nextOffset={state.nextOffset} loading={state.loading} />}
       </div>
-      {!search && <p>Search for a name or wallet address.</p>}
-      {state.loading && <p role="status">Searching names…</p>}
+      {!search && <p className="text-sm text-gray-600 dark:text-gray-300">Search for a name or wallet address.</p>}
+      {state.loading && <Skeleton label="Searching names" className="mt-4 h-56 w-full" />}
       {state.error && (
         <div role="alert">
           <p>{state.error.message}</p>

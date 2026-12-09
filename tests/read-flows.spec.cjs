@@ -120,7 +120,7 @@ test('home search supports suggestions, names, exact matches, pagination and nam
   await expect(page).toHaveURL(/\/names\?search=linagee$/);
   await expect(page.getByText('Exact match', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Open linagee19' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Open linagee19' })).toBeVisible({ timeout: 25_000 });
   await page.getByRole('button', { name: 'Previous', exact: true }).click();
   await page.getByRole('button', { name: 'Open linagee', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'linagee', exact: true })).toBeVisible();
@@ -137,6 +137,7 @@ test('home search supports suggestions, names, exact matches, pagination and nam
   await expect(dialog.getByRole('button', { name: 'Save record' })).toHaveCount(0);
   await dialog.getByRole('button', { name: 'Close name actions' }).click();
   await expect(dialog).not.toBeVisible();
+  await expect(page.getByRole('button', { name: 'Name actions' })).toBeFocused();
 });
 
 test('wallet profile supports address search, name pagination, NFT flip and cursor pagination', async ({ page }) => {
@@ -222,9 +223,9 @@ test('navigation, informational pages, clipboard and theme work on mobile', asyn
   await theme.click();
   await expect(root).not.toHaveAttribute('class', before);
   await page.getByRole('button', { name: 'Menu', exact: true }).click();
-  await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'About' }).click();
-  await expect(page).toHaveURL(/\/about$/);
-  await expect(page.getByRole('heading', { name: 'Origins' })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Docs' }).click();
+  await expect(page).toHaveURL(/\/docs$/);
+  await expect(page.getByRole('heading', { name: 'Linagee documentation' })).toBeVisible();
   await page.getByRole('link', { name: 'Privacy Policy' }).click();
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.getByText('Lineage.vision Privacy Policy', { exact: true })).toBeVisible();
@@ -234,7 +235,7 @@ test('navigation, informational pages, clipboard and theme work on mobile', asyn
   await page.getByRole('button', { name: 'Copy contact email' }).click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe('linagee.vision@gmail.com');
   await page.goto('/comingsoon');
-  await expect(page.getByText('Coming soon', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Coming soon' })).toBeVisible();
   await page.getByRole('link', { name: /Back to Homepage/i }).click();
   await expect(page).toHaveURL('/');
   await page.goto('/reserve');

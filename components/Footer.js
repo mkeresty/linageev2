@@ -34,10 +34,7 @@ function Footer() {
                                 <h2 className="mb-6 text-sm font-semibold text-gray-900 uppercase dark:text-white">Resources</h2>
                                 <ul className="text-gray-600 dark:text-gray-400 font-medium">
                                     <li className="mb-4">
-                                        <a href={"https://github.com/Linagee-Name-Registrar/lnr-docs"} target="_blank" rel="noopener noreferrer" className="hover:underline">Docs</a>
-                                    </li>
-                                    <li>
-                                        <a href={"/about"}  className="hover:underline">About</a>
+                                        <a href="/docs" className="hover:underline">Docs</a>
                                     </li>
                                 </ul>
                             </div>
@@ -67,7 +64,7 @@ function Footer() {
                     </div>
                     <hr className="my-6 border-gray-200 sm:mx-auto dark:border-gray-700 lg:my-8" />
                     <div className="sm:flex sm:items-center sm:justify-between">
-                        <span className="text-sm text-gray-500 sm:text-center dark:text-gray-400">2024 <a href={"/"} className="hover:underline">Linagee Name Registrar</a>. All Rights Reserved.
+                        <span className="text-sm text-gray-500 sm:text-center dark:text-gray-400">{new Date().getUTCFullYear()} <a href={"/"} className="hover:underline">Linagee Name Registrar</a>. All Rights Reserved.
                         </span>
                         <div className="flex mt-4 space-x-6 sm:justify-center sm:mt-0">
                             <a aria-label="OpenSea collection" target="_blank" rel="noopener noreferrer" href={"https://opensea.io/collection/linageenamewrapper"}>

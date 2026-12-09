@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import BreadCrumbComponent from '@/components/BreadCrumbComponent';
+import Skeleton from '@/components/Skeleton';
 import Grid from '@/components/Grid';
 import AnimatedTabs from '@/components/AnimatedTabs';
 import PaginationComponent from '@/components/PaginationComponent';
@@ -71,7 +72,7 @@ export default function Profile({ params }) {
         {address && mode === 'names' && <PaginationComponent nextOffset={state.nextOffset} loading={state.loading} />}
       </div>
       {address && <AnimatedTabs selected={mode} onSelectionChange={value => router.push(pathname + '?mode=' + value)} />}
-      {(profile.loading || state.loading) && <p role="status">Loading profile…</p>}
+      {(profile.loading || state.loading) && <Skeleton label="Loading profile" className="mt-4 h-56 w-full" />}
       {profile.error && <p role="alert">{profile.error.message || 'Could not resolve this profile.'}</p>}
       {state.error && (
         <div role="alert">
@@ -81,10 +82,11 @@ export default function Profile({ params }) {
       )}
       {state.items?.length === 0 && <p>{mode === 'nfts' ? 'No NFTs found.' : 'No names found.'}</p>}
       {!!state.items?.length && <Grid items={state.items} mode={mode} />}
+      {state.loadingMore && <Skeleton label="Loading more NFTs" className="mt-3 h-16 w-full" />}
       {state.moreError && <p role="alert">{state.moreError.message}</p>}
       {mode === 'nfts' && state.nextPage && (
         <button className="rounded border px-3 py-2" disabled={state.loadingMore} onClick={loadMore}>
-          {state.loadingMore ? 'Loading…' : 'Load more NFTs'}
+          Load more NFTs
         </button>
       )}
     </div>

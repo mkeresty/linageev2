@@ -7,6 +7,7 @@ import { SiOpensea } from "react-icons/si";
 import { IoArrowRedoSharp } from "react-icons/io5";
 import LnrSvg from "@/components/LnrSvg";
 import FlipCard, { FrontCard, BackCard } from "@/components/FlipCard";
+import Skeleton from "@/components/Skeleton";
 import InfoCard from "@/components/InfoCard";
 import { nftImageSource } from "@/utils/utils";
 import {useRouter} from "next/navigation"
@@ -92,7 +93,7 @@ export default function CardWithImage({item, mode}) {
       <BackCard isCardFlipped={isFlipped}>
 
         <div onClick={handleFlip} className={`bg-gray-50 dark:bg-gray-800 w-full max-w-[198px] h-[198px] dark:border-white/[0.2] border-black/[0.1] border overflow-auto object-cover rounded-xl group-hover/card:shadow-xl flex flex-col items-center justify-center `}>
-            <Suspense fallback={<p>Loading...</p>}>
+            <Suspense fallback={<Skeleton label="Loading artwork details" className="h-16 w-full" />}>
             <InfoCard item={item} metadata_url={metadata_url} isFlipped={isFlipped}/>
             </Suspense>
             

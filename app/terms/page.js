@@ -1,35 +1,16 @@
-"use client"
+import BreadCrumbComponent from '@/components/BreadCrumbComponent';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import content from '@/public/terms.md';
 
-import BreadCrumbComponent from "@/components/BreadCrumbComponent";
-import ReactMarkdown from 'react-markdown'
-import remarkGfm from 'remark-gfm'
-import {useEffect, useState } from "react"
-
-
-export default function Terms(){
-
-    const [content, setContent] = useState("");
-
-    useEffect(() => {
-      fetch("/terms.md")
-        .then((res) => res.text())
-        .then((text) => setContent(text));
-    }, []);
-
-
-    return(
-        <div className="flex flex-col justify-center items-center h-full  py-5 lg:p-x-5 sm:p-x-2 mt-[60px] m-10">
-        <BreadCrumbComponent paths={[{name: "Terms", link: "/terms"}]}/>
-          <h2 className="text-2xl font-bold">Terms</h2>
-
-            <div className="mt-10 flex flex-col w-auto h-auto bg-white dark:bg-gray-800 shadow-lg rounded-md p-4 prose">
-                <ReactMarkdown remarkPlugins={[remarkGfm]} className="prose dark:prose:text-white dark:prose-headings:text-white prose-a:text-blue-600 dark:prose-invert">
-                {content}
-                </ReactMarkdown>
-
-            </div>
-
-
-        </div>
-    )
+export default function Terms() {
+  return (
+    <main className="mx-auto mt-16 max-w-3xl px-4 py-8 sm:px-8">
+      <BreadCrumbComponent paths={[{ name: "Terms" }]} />
+      <h1 className="mb-5 text-3xl font-bold">Terms</h1>
+      <article className="prose prose-slate max-w-none rounded-2xl border border-gray-200 bg-white p-5 [overflow-wrap:anywhere] dark:prose-invert dark:border-gray-700 dark:bg-gray-900 sm:p-8">
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
+      </article>
+    </main>
+  );
 }

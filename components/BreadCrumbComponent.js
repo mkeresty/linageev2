@@ -1,24 +1,20 @@
+import Link from 'next/link';
+import { FiChevronRight, FiHome } from 'react-icons/fi';
 
-'use client';
-
-import { Breadcrumb } from 'flowbite-react';
-import { HiHome } from 'react-icons/hi';
-import { Fragment } from 'react';
-
-export default function BreadCrumbComponent({paths}) {
+export default function BreadCrumbComponent({ paths }) {
   return (
-    <div className='flex w-full items-start justify-start'>
-    <Breadcrumb aria-label="Breadcrumb" >
-      <Breadcrumb.Item href="/" icon={HiHome}>
-        Home
-      </Breadcrumb.Item>
-      {paths.map((path) => (
-        <Fragment key={path.link}>
-          <Breadcrumb.Item href={path.link}>{path.name}</Breadcrumb.Item>
-        </Fragment>
-      ))}
-
-    </Breadcrumb>
-
-  </div>
-)}
+    <nav aria-label="Breadcrumb" className="mb-4 mt-4 w-full text-sm text-gray-600 dark:text-gray-300 sm:mt-0">
+      <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <li><Link href="/" className="inline-flex min-h-11 items-center gap-1.5 hover:underline"><FiHome aria-hidden="true" /> Home</Link></li>
+        {paths.map(({ name, link }, index) => (
+          <li key={name} className="flex min-w-0 items-center gap-2">
+            <FiChevronRight aria-hidden="true" className="shrink-0" />
+            {index === paths.length - 1
+              ? <span aria-current="page" className="break-all font-medium text-gray-900 dark:text-white">{name}</span>
+              : <Link href={link} className="inline-flex min-h-11 items-center hover:underline">{name}</Link>}
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}

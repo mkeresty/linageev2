@@ -10,7 +10,8 @@ import { LuBadgeX } from "react-icons/lu";
 import { LuSpellCheck } from "react-icons/lu";
 import { IoIosWarning } from "react-icons/io";
 import CopyClipboard from "@/components/CopyClipboard";
-import { InfinitySpin } from "react-loader-spinner";
+import BreadCrumbComponent from "@/components/BreadCrumbComponent";
+import Skeleton from "@/components/Skeleton";
 import { IoIosMore } from "react-icons/io";
 import StandardModal from "@/components/Modals/StandardModal";
 import { TbProgressBolt } from "react-icons/tb";
@@ -29,24 +30,19 @@ export default function Name({params}){
         
         <StandardModal isVisible={isVisible} setIsVisible={setIsVisible} name={res}/>
 
-        {res.loading && ( 
-                <InfinitySpin
-                        visible={true}
-                        width="200"
-                        color="#bd8eff"
-                        ariaLabel="infinity-spin-loading"
-                        />
-
-          )}
+        <div className="w-full max-w-[58rem]">
+          <BreadCrumbComponent paths={[{ name: 'Names', link: '/names' }, { name: res.domainUtf8 || 'Name details' }]} />
+        </div>
+        {res.loading && <Skeleton label="Loading name" className="h-80 w-full max-w-[58rem]" />}
 
 {res.error && <p role="alert">{res.error.message || "Could not load this name."}</p>}
 
 {!res.loading && !res.error &&(
 
 <section className="py-4 px-4 bg-white md:py-10 dark:bg-gray-900 antialiased rounded-md shadow-lg">
-<div className="h-6 w-[100%] top-0 flex items-center justify-end ">
-<button type="button" aria-label="Name actions" onClick={() => setIsVisible(true)}>
-  <IoIosMore className="h-5 w-5" />
+<div className="mb-3 flex w-full justify-end">
+<button type="button" className="inline-flex min-h-10 items-center gap-2 rounded-lg border border-gray-200 px-3 text-sm font-medium hover:border-indigo-500 dark:border-gray-700" onClick={() => setIsVisible(true)}>
+  Name actions <IoIosMore className="h-5 w-5" aria-hidden="true" />
 </button>
 </div>
     <div className="max-w-screen-xl px-4 mx-auto 2xl:px-0">
@@ -132,7 +128,7 @@ export default function Name({params}){
 
 
 
-          <p className="text-xl font-semibold text-gray-900 dark:text-white">About</p>
+          <p className="text-xl font-semibold text-gray-900 dark:text-white">Name records</p>
 
           <div className="space-y-4 xs:w-full sm:w-[300px] md:w-[400px]">
             <div className="space-y-2">

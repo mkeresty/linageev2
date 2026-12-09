@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useAccount } from 'wagmi';
+import { FiArrowLeft, FiArrowRight, FiBox, FiFileText, FiLink, FiX } from 'react-icons/fi';
 import { useWeb3 } from '@/context/ethersProvider';
 import Transfer from './SubModals/Transfer';
 import Wrap from './SubModals/Wrap';
@@ -30,19 +31,29 @@ export default function StandardModal({ isVisible, setIsVisible, name }) {
 
   return (
     <dialog ref={dialog} aria-label="Name actions"
-      className="m-auto w-11/12 max-w-xl rounded-md bg-gray-100 p-5 text-gray-900 backdrop:bg-black/50 dark:bg-gray-800 dark:text-white"
+      className="m-auto max-h-[85dvh] w-[calc(100%-2rem)] max-w-lg overflow-auto rounded-2xl border border-gray-200 bg-white p-5 text-gray-900 shadow-2xl backdrop:bg-gray-950/50 backdrop:backdrop-blur-sm dark:border-gray-700 dark:bg-gray-900 dark:text-white"
       onClose={() => { setIsVisible(false); setView('Menu'); }}>
-      <header className="mb-4 flex items-center justify-between gap-3">
-        {view !== 'Menu' && <button type="button" onClick={() => setView('Menu')}>Back</button>}
-        <h2 className="font-semibold">{view === 'Menu' ? name.name || 'Name actions' : view}</h2>
-        <button type="button" aria-label="Close name actions" onClick={() => dialog.current.close()}>Close</button>
+      <header className="mb-4 flex items-center gap-2 border-b border-gray-200 pb-3 dark:border-gray-700">
+        {view !== 'Menu' && <button className="nav-icon" aria-label="Back" type="button" onClick={() => setView('Menu')}><FiArrowLeft size={20} aria-hidden="true" /></button>}
+        <h2 className="min-w-0 grow break-all text-lg font-semibold">{view === 'Menu' ? name.name || 'Name actions' : view}</h2>
+        <button className="nav-icon" type="button" aria-label="Close name actions" onClick={() => dialog.current.close()}><FiX size={20} aria-hidden="true" /></button>
       </header>
       {view === 'Menu' && (
         <div className="grid gap-2">
-          <button className="rounded border p-2 disabled:opacity-50" disabled={!canManage} onClick={() => setView('Wrapping')}>Wrapping</button>
-          <button className="rounded border p-2 disabled:opacity-50" disabled={!canManage} onClick={() => setView('Transfer')}>Transfer</button>
-          <button className="rounded border p-2 disabled:opacity-50" disabled={!canResolve} onClick={() => setView('Resolving')}>Resolving</button>
-          <button className="rounded border p-2 disabled:opacity-50" disabled={!name.domainBytecode} onClick={() => setView('Records')}>Records</button>
+          {[
+            { label: 'Wrapping', Icon: FiBox, enabled: canManage },
+            { label: 'Transfer', Icon: FiArrowRight, enabled: canManage },
+            { label: 'Resolving', Icon: FiLink, enabled: canResolve },
+            { label: 'Records', Icon: FiFileText, enabled: !!name.domainBytecode },
+          ].map(({ label, Icon, enabled }) => (
+            <button key={label} type="button" className="flex min-h-12 items-center gap-3 rounded-xl border border-gray-200 px-3 text-left text-sm font-medium enabled:hover:border-indigo-500 enabled:hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-700 dark:enabled:hover:bg-gray-800"
+              aria-label={label} disabled={!enabled} onClick={() => setView(label)}><Icon size={20} aria-hidden="true" />{label}</button>
+          ))}
+          {owner && name.wrapped === 'wrapped' && !controller && (
+            <p className="px-1 pt-1 text-sm leading-5 text-gray-600 dark:text-gray-300">
+              Only the resolver controller can edit resolution while this name is wrapped. To assign a controller, unwrap the name first.
+            </p>
+          )}
         </div>
       )}
       {view === 'Wrapping' && canManage && <Wrap key={connected} name={name} address={address} />}

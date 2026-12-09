@@ -177,12 +177,30 @@ test('wallet UI creates a wrapper, transfers custody, wraps and unwraps on the f
   expect(await contracts.wrapperContract.ownerOf(tokenId)).toBe(accounts[0]);
   await dialog.getByRole('button', { name: 'Back' }).click();
   await expect(dialog.getByRole('button', { name: 'Resolving' })).toBeDisabled();
+  await expect(dialog.getByText('Only the resolver controller can edit resolution while this name is wrapped.', { exact: false })).toBeVisible();
   await dialog.getByRole('button', { name: 'Records' }).click();
   await expect(dialog.getByLabel('Record value')).toHaveAttribute('readonly', '');
   await dialog.getByRole('button', { name: 'Back' }).click();
   await dialog.getByRole('button', { name: 'Wrapping' }).click();
   await dialog.getByRole('button', { name: 'Unwrap name' }).click();
   await expect.poll(() => contracts.linageeContract.owner(name)).toBe(accounts[0]);
+
+  await dialog.getByRole('button', { name: 'Back' }).click();
+  await dialog.getByRole('button', { name: 'Resolving' }).click();
+  await dialog.getByLabel('Controller address').fill(accounts[0]);
+  await dialog.getByRole('button', { name: 'Set controller', exact: true }).click();
+  await expect.poll(() => contracts.resolverContract.controller(name)).toBe(accounts[0]);
+  await dialog.getByRole('button', { name: 'Back' }).click();
+  await dialog.getByRole('button', { name: 'Wrapping' }).click();
+  for (const step of ['Create wrapper', 'Transfer to wrapper', 'Wrap name']) {
+    await dialog.getByRole('button', { name: step, exact: true }).click();
+  }
+  await expect(dialog.getByRole('button', { name: 'Unwrap name' })).toBeEnabled();
+  await dialog.getByRole('button', { name: 'Back' }).click();
+  await expect(dialog.getByRole('button', { name: 'Resolving' })).toBeEnabled();
+  await dialog.getByRole('button', { name: 'Resolving' }).click();
+  await dialog.getByRole('button', { name: 'Set primary name', exact: true }).click();
+  await expect.poll(() => contracts.resolverContract.primary(accounts[0])).toBe(name);
 });
 
 for (const wrapping of ['unwrapped', 'wrapped']) {
