@@ -1,50 +1,31 @@
-import {NextResponse} from 'next/server';
-import Graph from '@/utils/Graph';
-import { hydrateNames } from '@/utils/nameUtils';
+import { NextResponse } from 'next/server';
+import { queryDomains } from '@/utils/Graph';
 
+export async function POST(request) {
+  const body = await request.json().catch(() => null);
+  const { field, value, offset = 0, bytes } = body ?? {};
+  const cursor = (typeof offset === 'number' || (typeof offset === 'string' && /^\d+$/.test(offset))) ? Number(offset) : NaN;
+  const validSearch = field === 'domainUtf8' && typeof value === 'string' && value.trim() && value.length <= 256;
+  const validOwner = field === 'owner' && typeof value === 'string' && /^0x[\da-f]{40}$/i.test(value);
 
-export async function POST(req) {
+  if ((!validSearch && !validOwner) || !Number.isInteger(cursor) || cursor < 0 || cursor > 2147483647 ||
+      (bytes !== undefined && (typeof bytes !== 'string' || !/^0x[\da-f]{64}$/i.test(bytes)))) {
+    return NextResponse.json({ error: { message: 'Invalid search parameters.' } }, { status: 400 });
+  }
 
-    try{
-        const response = await req.json()
-        let {field, value, offset, bytes } = response;
-        let results = []
-        if(field == "owner"){
-            results = await Graph.searchByAddress(process.env.SUBGRAPH_URL, field, value, offset)
-
-            if(results.data.domains){
-    
-                return NextResponse.json({results: results.data.domains}, {status: 200});
-            } else {
-                return NextResponse.json({error: {message: "No results found"}}, {status: 200});
-            }
-
-        }
-        else{
-            results = await Graph.searchGraph(process.env.SUBGRAPH_URL, field, value, offset)
-            let exactResult = undefined
-            if(offset == 0 && bytes){
-                exactResult = await Graph.searchBytes(process.env.SUBGRAPH_URL, bytes)
-            }
-            
-            if(results.data){
-                let returnResults = results.data?.search
-                if(exactResult?.data?.search && exactResult?.data?.search.length > 0){
-                    let exactObj = exactResult?.data?.search[0]
-                    exactObj["exact"] = true
-                    returnResults = [exactObj , ...returnResults]
-                }
-    
-                return NextResponse.json({results: returnResults}, {status: 200});
-            } else {
-                return NextResponse.json({error: {message: "No results found"}}, {status: 200});
-            }
-
-        }
-
-    
-    } catch(error){
-        //console.log(error)
-        return NextResponse.json({error: {message: error.message}}, {status: 500})
-    }
+  try {
+    const endpoint = process.env.SUBGRAPH_URL;
+    const [matches, exactMatches] = await Promise.all([
+      queryDomains(endpoint, validOwner ? 'owner' : 'name', { value, offset: cursor }),
+      validSearch && cursor === 0 && bytes ? queryDomains(endpoint, 'bytes', { bytes }) : [],
+    ]);
+    const [exact] = exactMatches;
+    const alreadyShown = exact?.domainBytecode ?? (validSearch && cursor > 0 ? bytes : undefined);
+    const results = matches.filter(match => match.domainBytecode !== alreadyShown);
+    if (exact) results.unshift({ ...exact, exact: true });
+    const nextOffset = matches.length === 18 ? matches.at(-1).registerIndex : null;
+    return NextResponse.json({ results, nextOffset });
+  } catch {
+    return NextResponse.json({ error: { message: 'Name index is temporarily unavailable.' } }, { status: 502 });
+  }
 }

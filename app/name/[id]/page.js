@@ -39,14 +39,15 @@ export default function Name({params}){
 
           )}
 
+{res.error && <p role="alert">{res.error.message || "Could not load this name."}</p>}
+
 {!res.loading && !res.error &&(
 
 <section className="py-4 px-4 bg-white md:py-10 dark:bg-gray-900 antialiased rounded-md shadow-lg">
 <div className="h-6 w-[100%] top-0 flex items-center justify-end ">
-<IoIosMore 
-onClick={()=>setIsVisible(!isVisible)}
-className="w-4 h-4 text-gray-500 dark:text-white hover:scale-110 hover:text-gray-500 dark:hover:text-gray-300 transition duration-100 ease-in-out rounded-md hover:cursor-pointer" 
-/>
+<button type="button" aria-label="Name actions" onClick={() => setIsVisible(true)}>
+  <IoIosMore className="h-5 w-5" />
+</button>
 </div>
     <div className="max-w-screen-xl px-4 mx-auto 2xl:px-0">
       <div className="lg:grid lg:grid-cols-2 lg:gap-8 xl:gap-16">
@@ -97,7 +98,7 @@ className="w-4 h-4 text-gray-500 dark:text-white hover:scale-110 hover:text-gray
                     Normalized
                     </span>
                     )}
-                {!res.normalized == undefined && (
+                {res.normalized === false && (
                     <span className="flex flex-row items-center gap-1">
                     <IoIosWarning className="w-4 h-4 text-red-500" />
                     Not Normalized
@@ -111,7 +112,7 @@ className="w-4 h-4 text-gray-500 dark:text-white hover:scale-110 hover:text-gray
                     Primary set
                     </span>
                     )}
-                {res.primary == undefined && (
+                {!res.primary && (
                     <span className="flex flex-row items-center gap-1">
                     <LuBadgeX className="w-4 h-4" />
                     Primary not set
@@ -163,7 +164,7 @@ className="w-4 h-4 text-gray-500 dark:text-white hover:scale-110 hover:text-gray
                 </dd>
               </dl>
 
-              {res.tokenId && (
+              {res.tokenId != null && (
               <dl className="flex items-center justify-between gap-4">
               <dt className="text-base font-normal text-gray-500 dark:text-gray-400">Token Id</dt>
               <dd className="text-base font-medium text-gray-900 dark:text-white">

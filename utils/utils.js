@@ -1,40 +1,22 @@
-export async function callAPI(endpoint, body = {}, method = 'POST') {
-    try {
-        const res = await fetch(`/api/${endpoint}`, {
-            method: method,
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: body,
-        });
-
-        if (!res.ok) {
-            let errorData = null;
-            try {
-                errorData = await res.json(); // Try to parse the error information from response, if any
-            } catch (parseError) {
-                console.error("Error parsing JSON:", parseError);
-                // errorData = res.statusText;
-            }
-
-            throw new Error(`HTTP error! status: ${res.status}`, res.status, errorData, res);
-        }
-
-        let jsonResponse = await res.json();
-        return jsonResponse;
-    } catch (err) {
-        console.error(err);
-        throw err; // re-throw the error so it can be handled by the caller
-    }
+export async function callAPI(endpoint, body, signal) {
+  const response = await fetch(`/api/${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+    signal,
+  });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error?.message || 'The request failed. Try again.');
+  return payload;
 }
 
+export function nftImageSource(value) {
+  if (typeof value !== 'string') return '/error.svg';
 
-export function makeQueryClient() {
-    const fetchMap = new Map();
-    return function queryClient(name, query) {
-        if (!fetchMap.has(name)) {
-            fetchMap.set(name, query());
-        }
-        return fetchMap.get(name);
-    };
+  if (/^https:\/\//i.test(value) || /^data:image\/(?:svg\+xml|png|jpeg|gif|webp|avif)[;,]/i.test(value)) {
+    return value;
+  }
+
+  const ipfs = /^ipfs:\/\/(?:ipfs\/)?([a-z0-9]+(?:\/[^\s]*)?)$/i.exec(value);
+  return ipfs ? 'https://ipfs.io/ipfs/' + ipfs[1] : '/error.svg';
 }

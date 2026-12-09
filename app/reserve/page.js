@@ -1,95 +1,71 @@
-"use client";
+'use client';
 
-import { useState } from "react";
-import LnrSvg from "@/components/LnrSvg";
-import { InfinitySpin } from "react-loader-spinner";
-import { callLnrClass, checkValid, checkOwner } from "@/utils/nameUtils";
-import { FaPlusCircle } from "react-icons/fa";
-import { FaSearch } from "react-icons/fa";
-import { toast } from 'react-hot-toast';
-import BreadCrumbComponent from "@/components/BreadCrumbComponent";
-import { useWeb3 } from "@/context/ethersProvider";
+import { useState } from 'react';
+import { useWeb3Modal } from '@web3modal/wagmi/react';
+import BreadCrumbComponent from '@/components/BreadCrumbComponent';
+import LnrSvg from '@/components/LnrSvg';
+import { useWeb3 } from '@/context/ethersProvider';
+import { checkValid, getBytes, getOwner, registrar } from '@/utils/nameUtils';
+import { useTransaction } from '@/utils/hooks/useTransaction';
 
+export default function Reserve() {
+  const [input, setInput] = useState('');
+  const [status, setStatus] = useState('');
+  const [checking, setChecking] = useState(false);
+  const { provider, signer } = useWeb3();
+  const { open } = useWeb3Modal();
+  const { busy, send } = useTransaction();
+  const label = input.trim().replace(/\.og$/i, '');
+  const bytes = label ? getBytes(label) : undefined;
+  const valid = !!bytes && checkValid(label + '.og');
 
-export default function Reserve(){
-
-    const [isVisible, setIsVisible] = useState(false)
-    const [reqName, setReqName] = useState("name")
-    const [valid, setValid] = useState(true)
-    const [loading, setLoading] = useState(false)
-    const { provider, signer} = useWeb3();
-
-
-    const handleInput = (nameInput) =>{
-      setReqName(nameInput)
-      let validCheck = checkValid(nameInput + ".og")
-      setValid(validCheck)
-
+  async function check(event) {
+    event.preventDefault();
+    if (!valid || checking || busy) return;
+    setChecking(true);
+    setStatus('');
+    try {
+      setStatus(await getOwner(provider, bytes) ? 'Name is taken.' : 'Name is available.');
+    } catch {
+      setStatus('Could not check availability. Try again.');
+    } finally {
+      setChecking(false);
     }
+  }
 
-    const check = async()=>{
-
-
-      let isOwned = await checkOwner(signer, reqName + ".og")
-      if(isOwned){
-        toast.error("Name is owned")
-      } else{
-        toast.success("Name is available")
+  function reserve() {
+    send(async () => {
+      if (await getOwner(provider, bytes)) {
+        setStatus('Name is taken.');
+        throw new Error('Name is taken.');
       }
-      return(isOwned)
-    }
+      return registrar(signer).linageeContract.reserve(bytes);
+    }, () => setStatus(label + '.og registered.'));
+  }
 
-    const mint = async()=>{
-
-
-      if(!valid){
-        return toast.error("Name is not normalized")
-      }
-      let isOwned = await checkOwner(signer, reqName + ".og")
-      if(isOwned == false){
-        await callLnrClass(signer,"reserve", reqName + ".og")
-      } 
-    }
-    
-
-
-
-    return(
-        <div className="flex flex-col justify-center items-center min-h-[70vh] pb-5 lg:px-5 sm:px-2 mt-[80px] m-10">
-          <BreadCrumbComponent paths={[{name: "Reserve", link: "/reserve"}]}/>
-
-
-<section className="py-4 px-4 bg-white md:py-10 md:w-[400px] dark:bg-gray-900 antialiased rounded-md ">
-
-        <div className="max-w-[100%] justify-center items-center ">
-            <div className="w-[100%] h-[100%] flex flex-col justify-center items-center">
-            <LnrSvg item={{normalized: valid, domainUtf8: reqName}} classVars={"w-full max-w-[400px] h-auto object-cover overflow-hidden rounded-xl group-hover/card:shadow-xl"} />
-            </div>
-        </div>
-
-            <div className="p-4 md:p-5 my-4 mt-0 space-y-3  relative items-center justify-center">
-                <label className="mb-2 text-sm font-medium text-gray-900  dark:text-white">Reserve</label>
-                    <input 
-                    onChange={(e)=>handleInput(e.target.value)} value={reqName} type="text"  className="block mt-1 w-full p-4 ps-4 text-sm text-gray-900 border border-gray-300 rounded-lg bg-gray-50 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" placeholder="Record key" required />
-
-                    <div className="inline-flex rounded-md shadow-sm end-7 bottom-7 absolute" role="group">
-                        <button onClick={()=>check()} type="button" className={`px-4 py-2 text-sm font-medium text-gray-900 bg-white border border-gray-200 rounded-s-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-600 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white `}>
-                            <FaSearch className="w-4 h-4" />
-                        </button>
-                        <button disabled={valid !== true} onClick={()=>mint()} type="button" className="px-4 py-2 text-sm font-medium text-gray-900 bg-white border   border-gray-200 rounded-e-lg hover:bg-gray-100 hover:text-blue-700 focus:z-10 focus:ring-2 focus:ring-blue-700 focus:text-blue-700 dark:bg-gray-800 dark:border-gray-600 dark:text-white dark:hover:text-white dark:hover:bg-gray-700 dark:focus:ring-blue-500 dark:focus:text-white">
-                            <FaPlusCircle className="w-4 h-4" />
-                        </button>
-                    </div>
-                </div>
-
-  </section>
-
-
-
-
-        </div>
-    )
-
-
-
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[70vh] mt-20 p-6">
+      <BreadCrumbComponent paths={[{ name: 'Reserve', link: '/reserve' }]} />
+      <section className="p-5 bg-white dark:bg-gray-900 rounded-md w-full max-w-sm">
+        <h1 className="text-xl font-semibold mb-4">Reserve a name</h1>
+        <LnrSvg item={{ normalized: valid, domainUtf8: label || 'Name' }} classVars="w-full" />
+        <form onSubmit={check} className="flex flex-col gap-3 mt-4">
+          <label htmlFor="reserve-name">Name</label>
+          <input id="reserve-name" value={input} disabled={busy || checking}
+            className="p-3 rounded border dark:bg-gray-700"
+            onChange={event => { setInput(event.target.value); setStatus(''); }} />
+          {input && !valid && <p role="alert">Enter a normalized .og name of up to 32 UTF-8 bytes.</p>}
+          <button className="p-2 rounded border disabled:opacity-50" disabled={!valid || busy || checking} type="submit">
+            {checking ? 'Checking…' : 'Check availability'}
+          </button>
+          {status && <p role="status">{status}</p>}
+          {status === 'Name is available.' && (signer
+            ? <button type="button" disabled={busy} className="p-2 rounded border" onClick={reserve}>
+                {busy ? 'Registration pending…' : 'Register'}
+              </button>
+            : <button type="button" className="p-2 rounded border" onClick={() => open()}>Connect wallet to register</button>)}
+        </form>
+      </section>
+    </div>
+  );
 }

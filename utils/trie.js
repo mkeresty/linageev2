@@ -29,7 +29,6 @@ function Trie() {
 
   // methods
   this.insert = insert; // insert new word in trie
-  this.contains = contains; // check if word exists
   this.find = find; // find words similar with previous letters
 
   // insert new word in Trie
@@ -48,21 +47,6 @@ function Trie() {
         node.isComplete = true;
       }
     }
-  };
-
-  // check if word exists
-  function contains(word) {
-    var node = this.root; // set first node to root node
-    for (let i = 0; i < word.length; i++) {
-      const current_letter = word[i];
-      let next_node = node.nextLetters[current_letter];
-      if (next_node) { // if letter is one of next letters
-        node = next_node; // set it as a next node
-      } else {
-        return false;
-      }
-    }
-    return node.isComplete; // definitely returns 'true'
   };
 
   // find words with similar previous letters

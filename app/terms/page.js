@@ -11,7 +11,7 @@ export default function Terms(){
     const [content, setContent] = useState("");
 
     useEffect(() => {
-      fetch("terms.md")
+      fetch("/terms.md")
         .then((res) => res.text())
         .then((text) => setContent(text));
     }, []);

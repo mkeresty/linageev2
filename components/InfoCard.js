@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 
 export default function InfoCard({item, metadata_url, isFlipped}) {
     const [metadata, setMetadata] = useState()
+    const attributes = item.attributes ?? metadata?.attributes;
 
 
     async function getMetadata(){
@@ -31,10 +32,10 @@ export default function InfoCard({item, metadata_url, isFlipped}) {
 
     return(
         <div className='w-full h-full overflow-x-hidden p-2 flex flex-col'>
-            {metadata && metadata.attributes && (
+            {Array.isArray(attributes) && (
                 <h2 className="font-light mb-1 text-md">Traits</h2>
             )}
-            {metadata && metadata.attributes && metadata.attributes.map((item, index) => ( // Destructure 'title' directly
+            {Array.isArray(attributes) && attributes.map((item, index) => ( // Destructure 'title' directly
             <div key={index} className='flex flex-col justify-between'>
 
                 <p className="font-extralight text-xs opacity-75">{item.trait_type}</p>

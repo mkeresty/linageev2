@@ -1,142 +1,45 @@
-/**
- * Utility class for working with TheGraph API
- */
-class Graph {
+const domainFields = `
+  domainUtf8
+  domainBytecode
+  owner { id }
+  wrappedDomainOwner { id }
+  primary
+  subRegistrar
+  content
+  reserveDate
+  wrapped
+  registerIndex
+`;
 
+const queries = {
+  name: `query SearchNames($value: String!, $offset: Int!) {
+    domains(where: {domainUtf8_contains_nocase: $value, registerIndex_gt: $offset},
+      orderBy: registerIndex, first: 18) { ${domainFields} }
+  }`,
+  owner: `query SearchOwners($value: String!, $offset: Int!) {
+    domains(where: {and: [
+      {or: [{owner_contains_nocase: $value}, {wrappedDomainOwner_contains_nocase: $value}]},
+      {registerIndex_gt: $offset}
+    ]}, orderBy: registerIndex, first: 18) { ${domainFields} }
+  }`,
+  bytes: `query SearchBytes($bytes: Bytes!) {
+    domains(where: {domainBytecode: $bytes}, first: 1) { ${domainFields} }
+  }`,
+};
 
-    static async callAPI(endpoint, body = {}, method = 'POST') {
-        try {
-            const res = await fetch(`${endpoint}`, {
-                method: method,
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                body: body,
-                next: {
-                    revalidate: 1000
-                }
-            },
-            );
-    
-            if (!res.ok) {
-                let errorData = null;
-                try {
-                    errorData = await res.json(); // Try to parse the error information from response, if any
-                } catch (parseError) {
-                    console.error("Error parsing JSON:", parseError);
-                    // errorData = res.statusText;
-                }
-    
-                throw new APIError(`HTTP error! status: ${res.status}`, res.status, errorData, res);
-            }
-    
-            let jsonResponse = await res.json();
-            return jsonResponse;
-        } catch (err) {
-            console.error(err);
-            throw err; // re-throw the error so it can be handled by the caller
-        }
-    }
-
-
-
-      static async searchGraph(endpoint, field="domainUtf8", value="", offset=0) {
-
-        const resp = await this.callAPI(endpoint, JSON.stringify({
-          query: `
-            query {
-                search: domains(where: {${field}_contains_nocase: "${value}", registerIndex_gt: ${offset}}, orderBy: registerIndex, first: 18) {
-                domainUtf8
-                domainBytecode
-                owner {
-                    id
-                }
-                wrappedDomainOwner {
-                    id
-                }
-                primary
-                subRegistrar
-                content
-                reserveDate
-                wrapped
-                registerIndex
-                },
-              
-            }
-          `
-        }));
-      
-        return resp;
-      }
-
-      static async searchByAddress(endpoint, field="owner", value="", offset=0) {
-
-        const resp = await this.callAPI(endpoint, JSON.stringify({
-          query: `
-          query {
-            domains(where: {
-              and: [
-                  {or: [
-                { owner_contains_nocase: "${value}" },
-                { wrappedDomainOwner_contains_nocase: "${value}" }
-                  ]}
-              {registerIndex_gt: ${offset}}],
-            }, orderBy: registerIndex, first: 18) {
-              domainUtf8
-              domainBytecode
-              owner {
-                id
-              }
-              wrappedDomainOwner {
-                id
-              }
-              primary
-              subRegistrar
-              content
-              reserveDate
-              wrapped
-              registerIndex
-            }
-          }
-          
-          `
-        }));
-      
-        return resp;
-      }
-      
-    
-      static async searchBytes(endpoint, bytes) {
-
-        const resp = await this.callAPI(endpoint, JSON.stringify({
-          query: `
-            query {
-              search: domains(where: {domainBytecode: "${bytes}"}, orderBy: registerIndex, first: 1) {
-                domainUtf8
-                domainBytecode
-                owner {
-                    id
-                }
-                wrappedDomainOwner {
-                    id
-                }
-                primary
-                subRegistrar
-                content
-                reserveDate
-                wrapped
-                registerIndex
-                },
-              
-            }
-          `
-        }));
-      
-        return resp;
-      }
-
-
- 
+export async function queryDomains(endpoint, type, variables) {
+  if (!endpoint) throw new Error('Subgraph URL is missing.');
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ query: queries[type], variables }),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!response.ok) throw new Error('Subgraph request failed.');
+  const payload = await response.json();
+  if (payload.errors?.length || !Array.isArray(payload.data?.domains)) {
+    throw new Error('Subgraph returned an invalid response.');
+  }
+  return payload.data.domains;
 }
-
-export default Graph;

@@ -6,7 +6,15 @@ import { SiOpensea } from "react-icons/si";
 
 
 function Footer() {
-    const { theme } = useTheme();
+    const { resolvedTheme: theme } = useTheme();
+    async function copyEmail() {
+        try {
+            await navigator.clipboard.writeText('linagee.vision@gmail.com');
+            toast.success('Linagee email copied.');
+        } catch {
+            toast.error('Could not copy. Email linagee.vision@gmail.com.');
+        }
+    }
 
     return (
 
@@ -26,7 +34,7 @@ function Footer() {
                                 <h2 className="mb-6 text-sm font-semibold text-gray-900 uppercase dark:text-white">Resources</h2>
                                 <ul className="text-gray-600 dark:text-gray-400 font-medium">
                                     <li className="mb-4">
-                                        <a href={"https://docs.linagee.app/docs/"} target="_blank" className="hover:underline">Docs</a>
+                                        <a href={"https://github.com/Linagee-Name-Registrar/lnr-docs"} target="_blank" rel="noopener noreferrer" className="hover:underline">Docs</a>
                                     </li>
                                     <li>
                                         <a href={"/about"}  className="hover:underline">About</a>
@@ -37,7 +45,7 @@ function Footer() {
                                 <h2 className="mb-6 text-sm font-semibold text-gray-900 uppercase dark:text-white">Contact us</h2>
                                 <ul className="text-gray-600 dark:text-gray-400 font-medium">
                                     <li className="mb-4">
-                                        <p onClick={()=>{navigator.clipboard.writeText('linagee.vision@gmail.com'); toast.success("Linagee email to clipboard.")}}  className="hover:underline hover:cursor-pointer">Questions</p>
+                                        <button type="button" onClick={copyEmail} className="hover:underline">Copy contact email</button>
                                     </li>
                                     {/* <li className="mb-4">
                                         <Link href={"/"} className="hover:underline ">FAQ</Link>
@@ -48,7 +56,7 @@ function Footer() {
                                 <h2 className="mb-6 text-sm font-semibold text-gray-900 uppercase dark:text-white">Legal</h2>
                                 <ul className="text-gray-600 dark:text-gray-400 font-medium">
                                     <li className="mb-4">
-                                        <a href="privacy" className="hover:underline">Privacy Policy</a>
+                                        <a href="/privacy" className="hover:underline">Privacy Policy</a>
                                     </li>
                                     <li>
                                         <a href="/terms" className="hover:underline">Terms &amp; Conditions</a>
@@ -62,10 +70,10 @@ function Footer() {
                         <span className="text-sm text-gray-500 sm:text-center dark:text-gray-400">2024 <a href={"/"} className="hover:underline">Linagee Name Registrar</a>. All Rights Reserved.
                         </span>
                         <div className="flex mt-4 space-x-6 sm:justify-center sm:mt-0">
-                            <a target="_blank" href={"https://opensea.io/collection/linageenamewrapper"}>
+                            <a aria-label="OpenSea collection" target="_blank" rel="noopener noreferrer" href={"https://opensea.io/collection/linageenamewrapper"}>
                                 <SiOpensea className="w-4 h-4 text-gray-500 hover:cursor-pointer hover:text-gray-900 dark:hover:text-white" />
                             </a>
-                            <a href={"https://x.com/linageedomains"} target="_blank" className="text-gray-500 hover:text-gray-900 dark:hover:text-white">
+                            <a href={"https://x.com/linageedomains"} target="_blank" rel="noopener noreferrer" className="text-gray-500 hover:text-gray-900 dark:hover:text-white">
                                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" /></svg>
                                 <span className="sr-only">Twitter page</span>
                             </a>

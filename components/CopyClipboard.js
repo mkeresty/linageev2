@@ -22,10 +22,10 @@ export default function CopyClipboard({forWhat, text, fallback = ""}) {
     {text ?(
     
     <CopyToClipboard onCopy={handleCopy} text={text}>
-        <span className="cursor-pointer flex flex-row items-center gap-2 ">
+        <button type="button" aria-label={`${copied ? "Copied" : "Copy"} ${forWhat}`} title={text} className="cursor-pointer flex flex-row items-center gap-2">
         {text.length > 10 ? text.substring(0, 4) + "..." + text.slice(-3) : text}
       {copied ? (<PiSealCheck className="w-4 h-4 hover:scale-110 "/>):(<BsCopy className="w-4 h-4 hover:scale-110 "/>)}
-      </span>
+      </button>
     </CopyToClipboard>
     ):(
         <span>{fallback}</span>

@@ -11,7 +11,7 @@ export default function Privacy(){
     const [content, setContent] = useState("");
 
     useEffect(() => {
-      fetch("privacy.md")
+      fetch("/privacy.md")
         .then((res) => res.text())
         .then((text) => setContent(text));
     }, []);

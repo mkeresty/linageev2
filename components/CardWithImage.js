@@ -8,18 +8,18 @@ import { IoArrowRedoSharp } from "react-icons/io5";
 import LnrSvg from "@/components/LnrSvg";
 import FlipCard, { FrontCard, BackCard } from "@/components/FlipCard";
 import InfoCard from "@/components/InfoCard";
+import { nftImageSource } from "@/utils/utils";
 import {useRouter} from "next/navigation"
-import LNR from "@/utils/lnrethers";
 
 
 export default function CardWithImage({item, mode}) {
   const router = useRouter();
   const [hasError, setHasError] = useState(false);
-  let name = item.name || item?.collection + item?.identifier;
+  const name = item.name || [item.collection || "NFT", item.identifier].filter(Boolean).join(" #");
 
-  let img_url = item?.contract == LNR.WRAPPER_ADDRESS ? `http://api.linagee.vision:8080/image/${item?.identifier}` : item.image_url
+  const img_url = nftImageSource(item.image_url);
 
-  let metadata_url = item?.contract == LNR.WRAPPER_ADDRESS ? `http://api.linagee.vision:8080/${item?.identifier}` : item.metadata_url
+  const metadata_url = item.metadata_url?.startsWith("https://") ? item.metadata_url : undefined;
 
 
   const [isFlipped, setIsFlipped] = useState(false);
@@ -74,13 +74,11 @@ export default function CardWithImage({item, mode}) {
 
         ) : (
           <img
-            id="thumbnail"
             src={img_url}
             onClick={handleFlip}
             onError={e => {
-              e.currentTarget.src = "/error.svg"
+              if (!e.currentTarget.src.endsWith("/error.svg")) e.currentTarget.src = "/error.svg";
               setHasError(true)
-              console.log("error", e.currentTarget.src)
             }}
             height="1000"
             width="1000"
@@ -110,18 +108,19 @@ export default function CardWithImage({item, mode}) {
         <CardItem
           translateZ={20}
           as="button"
+          aria-label={mode === "names" ? `Open ${item.domainUtf8}` : `Details for ${name}`}
+          onClick={event => { event.stopPropagation(); mode === "names" ? routeName() : handleFlip(); }}
           className="px-2 rounded-xl text-lg  text-neutral-600 font-normal dark:text-white"
         >
-          <IoArrowRedoSharp onClick={mode == "names" ? routeName: handleFlip} />
+          <IoArrowRedoSharp />
 
         </CardItem>
         <CardItem
           translateZ={20}
-          as="button"
           className="px-2 rounded-xl text-lg  text-neutral-600 font-normal dark:text-white"
         >
-          {item.opensea_url && (
-            <a target="_blank" href={item.opensea_url}>
+          {item.opensea_url?.startsWith("https://opensea.io/") && (
+            <a target="_blank" rel="noopener noreferrer" aria-label={`View ${name} on OpenSea`} href={item.opensea_url}>
               <SiOpensea />
 
             </a>

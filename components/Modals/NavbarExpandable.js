@@ -1,120 +1,47 @@
-"use client";
+'use client';
 
-import React, { use, useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useRouter } from "next/navigation";
-import ThemeChanger from "@/components/ThemeChanger";
-import { useCurrentWidth } from "@/utils/hooks/useCurrentWidth";
-import Hamburger from 'hamburger-react'
-// import { useWeb3Modal } from '@web3modal/ethers5/react'
-import { useWeb3Modal } from '@web3modal/ethers5/react'
-import { FaWallet, FaUser  } from "react-icons/fa";
-//import { useWeb3ModalAccount } from '@web3modal/ethers5/react'
+import { useState } from 'react';
+import Link from 'next/link';
+import { FaUser, FaWallet } from 'react-icons/fa';
+import { useWeb3Modal } from '@web3modal/wagmi/react';
+import { useAccount } from 'wagmi';
+import ThemeChanger from '@/components/ThemeChanger';
 
-import { useAccount } from 'wagmi'
-
+const links = [
+  { label: 'Names', href: '/names' },
+  { label: 'Reserve', href: '/reserve' },
+  { label: 'About', href: '/about' },
+];
 
 export default function NavbarExpandable() {
-    const { address, isConnected, isDisconnected } = useAccount()
+  const { address, chainId } = useAccount();
+  const { open } = useWeb3Modal();
+  const [menu, setMenu] = useState(false);
 
-
-    const [isOpen, setIsOpen] = useState(false);
-    const router = useRouter();
-    const width = useCurrentWidth();
-    const { open } = useWeb3Modal()
-
-    const links = [
-
-      { id: 2, name: "Names", path: "/names" },
-      { id: 3, name: "Reserve", path: "/reserve" },
-      { id: 4, name: "About", path: "/about" },
-    ];
-    
-
-    const click = target => (e) => { // <-- consume target
-        setTimeout(() => {
-          router.push(target); // <-- navigate after some delta
-        }, 200);
-      };
-
-
-      useEffect(() => { 
-        if (width >= 768) {
-          setIsOpen(false);
-        }
-      }, [width]);
-    
-  
-    return (
-        <>
-
-      <motion.div
-        layout
-        data-isopen={isOpen}
-        className={`${isOpen ? "rounded-b-[50px] shadow-lg" : "h-[50px] rounded-b-2xl "}  bg-white dark:bg-gray-800 w-full flex justify-between mx-auto overflow-hidden fixed  z-[500]` }
-        onClick={() => setIsOpen(!isOpen)}
-      >
-
-        {isOpen && ( 
-            <motion.ul
-                layout
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ delay: .3 }}
-                className={`w-full h-full flex flex-col justify-center items-center mb-2 mt-[60px]`}
-                onClick={() => setIsOpen(!isOpen)} 
-            >
-                {links.map((link) => (
-                <motion.li
-                    layout
-                    key={link.id}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    onClick={click(link.path)}
-                    className={` hover:cursor-pointer w-full p-2 font-light text-center  border-gray-100 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-black dark:hover:text-white`}
-
-                >
-                    {link.name}
-                </motion.li>
-                ))}
-            </motion.ul>
-            
-        )}
-      </motion.div>
-      <div className="w-full flex justify-between mx-auto p-4 h-[50px] fixed  z-[501]">
-    <a href="/" className="flex items-center space-x-3 rtl:space-x-reverse ">
-    <img src="/lnr_icon_color.svg" className="mr-3 h-6 sm:h-9" alt="Linagee Logo" />
-        <span className="self-center whitespace-nowrap text-xl font-thin font-semibold text-black dark:text-white hover:scale-105 hover:text-gray-500 dark:hover:text-gray-500 transition duration-100 ease-in-out">Linagee</span>
-
-    </a>
-
-    <div className="hidden w-full md:block md:w-auto" id="navbar-default">
-      <ul className="font-light flex flex-col p-4 md:p-0 mt-4 rounded-lg md:flex-row md:space-x-8 rtl:space-x-reverse md:mt-0 ">
-        {links.map((link) => (
-            <li key={link.id} className="hover:scale-105 hover:text-gray-500 dark:hover:text-gray-500 transition duration-100 ease-in-out"><a href={link.path}>{link.name}</a></li>
-        ))}
-      </ul>
-    </div>
-    <div className="flex flex-row gap-x-2 items-center justify-center">
-    <ThemeChanger />
-    <FaWallet  onClick={() => open()} className="ml-2 h-4 w-4 text-gray-700 dark:text-white hover:cursor-pointer hover:scale-105 hover:text-gray-500 dark:hover:text-gray-500 transition duration-100 ease-in-out"/>
-
-    {!isDisconnected && address && (
-    <FaUser onClick={()=>router.push(`/profile/${address}`)} className="ml-2 h-4 w-4 text-gray-700 dark:text-white hover:cursor-pointer hover:scale-105 hover:text-gray-500 dark:hover:text-gray-500 transition duration-100 ease-in-out"/>
-
-    )}
-    
-    {width < 768 && (<Hamburger size={20} toggled={isOpen} toggle={setIsOpen} className={`block hover:cursor-pointer md:hidden `}/>)}
-    {/* <Hamburger size={20} toggled={isOpen} toggle={setIsOpen} className={`block hover:cursor-pointer md:hidden `}/> */}
-    {/* {!isOpen && (<IoMdMenu onClick={() => setIsOpen(!isOpen)} size={30} className={`block hover:cursor-pointer md:hidden `}/>)}
-    {isOpen && (<IoIosClose onClick={() => setIsOpen(!isOpen)} size={30} className={`block hover:cursor-pointer md:hidden `}/>)}
-   */}
-  </div>
-  </div>
-      </>
-    );
-  }
-
-  
+  return (
+    <header className="fixed z-[501] w-full rounded-b-2xl bg-white dark:bg-gray-800">
+      <nav aria-label="Main navigation" className="flex h-[50px] items-center justify-between gap-4 px-4">
+        <Link href="/" className="flex items-center gap-3 text-xl font-semibold" onClick={() => setMenu(false)}>
+          <img src="/lnr_icon_color.svg" className="h-6 sm:h-9" alt="" /> Linagee
+        </Link>
+        <div className="hidden gap-7 md:flex">
+          {links.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}
+        </div>
+        <div className="flex items-center gap-3">
+          <ThemeChanger />
+          <button type="button" aria-label={address ? 'Wallet account' : 'Connect wallet'}
+            onClick={() => open()}><FaWallet /></button>
+          {address && <Link aria-label="Your profile" href={'/profile/' + address}><FaUser /></Link>}
+          <button type="button" aria-expanded={menu} aria-controls="mobile-navigation" className="md:hidden"
+            onClick={() => setMenu(!menu)}>{menu ? 'Close menu' : 'Menu'}</button>
+        </div>
+      </nav>
+      {address && chainId !== 1 && <p className="px-4 py-2 text-sm" role="status">Switch your wallet to Ethereum Mainnet to send transactions.</p>}
+      {menu && (
+        <nav id="mobile-navigation" aria-label="Mobile navigation" className="flex flex-col px-4 pb-3 md:hidden">
+          {links.map(link => <Link className="py-2" key={link.href} href={link.href} onClick={() => setMenu(false)}>{link.label}</Link>)}
+        </nav>
+      )}
+    </header>
+  );
+}

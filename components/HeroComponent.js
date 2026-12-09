@@ -4,7 +4,7 @@ import React from "react";
 import { HeroParallax } from "@/components/ui/HeroParallax";
 
 export default function HeroComponent() {
-  return <HeroParallax products={products} />;
+  return <HeroParallax products={products.map(product => ({ ...product, link: "/names?search=" + encodeURIComponent(product.title) }))} />;
 }
 
 export const products = [
@@ -12,7 +12,6 @@ export const products = [
     title: "437",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "linagee/437.og.svg",
   },
@@ -20,7 +19,6 @@ export const products = [
     title: "wizard",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/wizard.og.svg",
   },
@@ -28,7 +26,6 @@ export const products = [
     title: "0972",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/0972.og.svg",
   },
@@ -37,7 +34,6 @@ export const products = [
     title: "b",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/b.og.svg",
   },
@@ -45,7 +41,6 @@ export const products = [
     title: "account",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/account.og.svg",
   },
@@ -53,7 +48,6 @@ export const products = [
     title: "feel",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/feel.og.svg",
   },
@@ -62,7 +56,6 @@ export const products = [
     title: "jess",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "linagee/jess.og.svg",
   },
@@ -70,7 +63,6 @@ export const products = [
     title: "robot",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/robot.og.svg",
   },
@@ -78,7 +70,6 @@ export const products = [
     title: "vacation",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/vacation.og.svg",
   },
@@ -86,7 +77,6 @@ export const products = [
     title: "844",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/844.og.svg",
   },
@@ -94,7 +84,6 @@ export const products = [
     title: "ai",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/ai.og.svg",
   },
@@ -103,7 +92,6 @@ export const products = [
     title: "advertising",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/advertising.og.svg",
   },
@@ -111,7 +99,6 @@ export const products = [
     title: "pfp",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/pfp.og.svg",
   },
@@ -119,7 +106,6 @@ export const products = [
     title: "the",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/the.og.svg",
   },
@@ -127,7 +113,6 @@ export const products = [
     title: "bobby",
     normalized: true,
     resolvable: true,
-    link: "/",
     thumbnail:
       "/linagee/bobby.og.svg",
   },

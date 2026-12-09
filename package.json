@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "test": "playwright test",
+    "test:chain": "node --test tests/chain/*.test.cjs",
+    "test:wallet": "playwright test -c playwright.wallet.config.cjs",
+    "test:coverage": "node tests/coverage/run.cjs",
+    "test:unit": "node --test tests/*.test.cjs"
   },
   "dependencies": {
     "@chriton/lnr-ethers-react": "^1.1.0",
@@ -39,6 +44,7 @@
     "wagmi": "^2.10.4"
   },
   "devDependencies": {
+    "@playwright/test": "1.55.1",
     "@tailwindcss/typography": "^0.5.13",
     "autoprefixer": "^10.0.1",
     "babel-plugin-inline-react-svg": "^2.0.2",
@@ -46,8 +52,13 @@
     "eslint": "^8",
     "eslint-config-next": "14.1.1",
     "install": "^0.13.0",
+    "istanbul-lib-coverage": "3.2.2",
+    "istanbul-lib-instrument": "6.0.3",
+    "istanbul-lib-report": "3.0.1",
+    "istanbul-reports": "3.2.0",
     "npm": "^10.8.1",
     "postcss": "^8",
+    "react-test-renderer": "18.2.0",
     "tailwindcss": "^3.3.0"
   }
 }

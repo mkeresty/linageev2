@@ -11,7 +11,7 @@ export default function About(){
     const [content, setContent] = useState("");
 
     useEffect(() => {
-      fetch("about.md")
+      fetch("/about.md")
         .then((res) => res.text())
         .then((text) => setContent(text));
     }, []);

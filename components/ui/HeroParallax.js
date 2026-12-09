@@ -9,8 +9,6 @@ import {
 } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import InputField from "@/components/forms/InputField";
-import Search from "@/components/forms/Search";
 import SearchV2 from "@/components/forms/SearchV2";
 
 export const HeroParallax = ({
@@ -108,7 +106,6 @@ export const Header = () => {
         Bringing the past into the future with a universal on-chain name service – accessible to all, <span className="font-semibold">always.</span>
       </p>
       <div className="max-w-xs mr-2 my-4 ">
-      {/* <Search /> */}
       <SearchV2 />
       </div>
       
@@ -131,7 +128,7 @@ export const ProductCard = ({
       key={product.title}
       className="group/product h-96 w-96 relative flex-shrink-0 rounded-lg"
     >
-      <div
+      <Link
         href={product.link}
         className="block group-hover/product:shadow-2xl"
       >
@@ -142,7 +139,7 @@ export const ProductCard = ({
           className="overflow-hidden h-full w-full rounded-lg"
           alt={product.title}
         />
-      </div>
+      </Link>
       <div className="absolute inset-0 h-full w-96 rounded-lg opacity-0 bg-black pointer-events-none group-hover/product:opacity-75"></div>
       <h2 className="absolute p-10 bottom-4 left-4 opacity-0 rounded-lg text-white group-hover/product:opacity-75">
         {product.title}.og

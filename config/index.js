@@ -18,27 +18,17 @@ const metadata = {
     icons: ['https://linagee.vision/']
   }
 
-  const rpcEndpoints = [
-    // Replace these with your desired RPC endpoints (e.g., Infura, Alchemy)
-    "https://eth.llamarpc.com",
-    "https://eth-mainnet.public.blastapi.io",
-    "https://rpc.ankr.com/eth",
-    "https://rpc.flashbots.net/",
-    "https://cloudflare-eth.com/",
-    "https://eth-mainnet.gateway.pokt.network/v1/5f3453978e354ab992c4da79",
-    "https://ethereum.publicnode.com",
-    "https://nodes.mewapi.io/rpc/eth",
-    "https://eth-mainnet.nodereal.io/v1/1659dfb40aa24bbb8153a677b98064d7",
-
-  ];
-
-
+const rpcEndpoints = [
+  'https://ethereum-rpc.publicnode.com',
+  'https://eth.drpc.org',
+];
 
 // Create wagmiConfig
 const chains = [mainnet] 
 export const config = defaultWagmiConfig({
   chains,
   projectId,
+  enableWalletConnect: process.env.NEXT_PUBLIC_DISABLE_WALLETCONNECT !== '1',
   metadata,
   ssr: true,
   storage: createStorage({
