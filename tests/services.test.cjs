@@ -49,6 +49,39 @@ test('the NFT route handles invalid JSON, incomplete provider configuration and 
   assert.equal(endpoints[2], endpoints[0]);
 });
 
+test('the wallet gallery uses the canonical HTTPS artwork and metadata for wrapped Linagee names', async t => {
+  environment(t, { OPENSEA_SERVER_URL: 'https://opensea.example', OPENSEA_API_KEY: 'fixture', BLOCKSCOUT_NFT_API_URL: undefined });
+  const { POST } = createLoader()('app/api/nfts/route.js');
+  const contract = '0x2Cc8342d7c8BFf5A213eb2cdE39DE9a59b3461A7';
+  const staleImage = 'http://api.linagee.vision:8080/image/69396';
+  const otherImage = 'https://example.org/123.svg';
+  const legacyItem = { contract, identifier: '69396', image_url: staleImage };
+  const otherItem = { contract: owner, identifier: '123', image_url: otherImage };
+  const invalidItem = { contract, identifier: '../other', image_url: otherImage };
+  const updated = {
+    ...legacyItem,
+    image_url: 'https://metadata.linagee.vision/image/69396',
+    metadata_url: 'https://metadata.linagee.vision/69396',
+  };
+  let useOpenSea = true;
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url.hostname === 'opensea.example') {
+      return useOpenSea ? Response.json({ nfts: [legacyItem, otherItem, invalidItem] }) : new Response(null, { status: 503 });
+    }
+    return Response.json({ items: [legacyItem, otherItem].map(item => ({
+      id: item.identifier, token: { address_hash: item.contract }, image_url: item.image_url,
+    })) });
+  });
+  const read = () => POST(new Request('http://localhost/api/nfts', { method: 'POST', body: JSON.stringify({ field: 'owner', value: owner }) }));
+  assert.deepEqual((await (await read()).json()).results.nfts, [updated, otherItem, invalidItem]);
+
+  useOpenSea = false;
+  const fallback = (await (await read()).json()).results.nfts;
+  assert.equal(fallback[0].image_url, updated.image_url);
+  assert.equal(fallback[0].metadata_url, updated.metadata_url);
+  assert.equal(fallback[1].image_url, otherImage);
+});
+
 test('query helpers surface missing upstream configuration and malformed transport failures', async t => {
   const loadSource = createLoader();
   const { queryDomains } = loadSource('utils/Graph.js');

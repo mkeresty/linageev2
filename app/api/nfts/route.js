@@ -3,6 +3,20 @@ import { NextResponse } from 'next/server';
 const blockscoutPrefix = 'blockscout:';
 const addressPattern = /^0x[\da-f]{40}$/i;
 const cursorFields = ['token_type', 'token_contract_address_hash', 'token_id'];
+const linageeWrapper = '0x2cc8342d7c8bff5a213eb2cde39de9a59b3461a7';
+const linageeMetadataOrigin = 'https://metadata.linagee.vision';
+
+function withLinageeMetadata(item) {
+  if (typeof item?.contract !== 'string' || item.contract.toLowerCase() !== linageeWrapper ||
+      typeof item.identifier !== 'string' || !/^\d{1,78}$/.test(item.identifier)) {
+    return item;
+  }
+  return {
+    ...item,
+    image_url: `${linageeMetadataOrigin}/image/${item.identifier}`,
+    metadata_url: `${linageeMetadataOrigin}/${item.identifier}`,
+  };
+}
 
 function blockscoutCursor(cursor) {
   const value = JSON.parse(cursor.slice(blockscoutPrefix.length));
@@ -81,7 +95,8 @@ export async function POST(request) {
   try {
     const primary = blockscoutPage ? null : await openSea(value, cursor).catch(() => null);
     if (!primary && cursor && !blockscoutPage) throw new Error('Could not continue this OpenSea page.');
-    return NextResponse.json({ results: primary || await blockscout(value, fallbackCursor) });
+    const results = primary || await blockscout(value, fallbackCursor);
+    return NextResponse.json({ results: { ...results, nfts: results.nfts.map(withLinageeMetadata) } });
   } catch {
     return NextResponse.json({ error: { message: 'NFT collection is temporarily unavailable.' } }, { status: 502 });
   }
